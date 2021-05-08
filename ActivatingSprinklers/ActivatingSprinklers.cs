@@ -1,18 +1,9 @@
 ﻿using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using StardewValley;
 using StardewModdingAPI;
-using System.IO;
-using Microsoft.Xna.Framework.Input;
-using Microsoft.Xna.Framework.Graphics;
 using StardewValley.Tools;
-using StardewValley.Locations;
-using StardewValley.Objects;
-using StardewValley.TerrainFeatures;
 
 namespace ActivatingSprinklers
 {
@@ -20,55 +11,35 @@ namespace ActivatingSprinklers
     {
         public override void Entry(IModHelper helper)
         {
-            StardewModdingAPI.Events.GameEvents.UpdateTick += UpdateTickEvent;
+            helper.Events.GameLoop.UpdateTicked += OnUpdateTicked;
         }
-
-        static void UpdateTickEvent(object sender, EventArgs e)
+        private void OnUpdateTicked(object sender, EventArgs e)
         {
-            if (StardewValley.Game1.currentLocation == null)
-                return;
-
-            MouseState currentMouseState = Mouse.GetState();
-            KeyboardState currentKeyboardState = Keyboard.GetState();
-            DoAction(currentKeyboardState, currentMouseState);
+            if (Game1.currentLocation == null) return;
+            DoAction();
         }
-        static void DoAction(KeyboardState currentKeyboardState, MouseState currentMouseState)
+        private void DoAction()
         {
-            if (Game1.currentLocation == null)
-                return;
-
-            Vector2 tile = Game1.currentCursorTile;
-            StardewValley.Object check;
-            if (currentMouseState.RightButton == ButtonState.Pressed)
-                if (Game1.currentLocation.objects.TryGetValue(tile, out check))
+            if (Helper.Input.GetState(SButton.MouseRight) == SButtonState.Pressed)
+            {
+                Vector2 tile = Game1.currentCursorTile;
+                if (Game1.currentLocation.objects.TryGetValue(tile, out StardewValley.Object check))
                 {
                     if (check.name.ToLower().Contains("sprinkler"))
                     {
-                        List<Vector2> tileNeedWater = new List<Vector2>();
-                        bool setup = false;
-                        if (check.name.ToLower().Contains("quality") && setup == false)
+                        //Defines radius & checks for pressure nozzle
+                        int sprinklerRadius = 0;
+                        if (check.heldObject.Value != null && Utility.IsNormalObjectAtParentSheetIndex(check.heldObject, 915)) sprinklerRadius++;
+                        //Determines sprinkler type, adjusts radius accordingly
+                        if (check.name.ToLower().Contains("iridium")) sprinklerRadius += 2;
+                        else if (check.name.ToLower().Contains("quality")) sprinklerRadius++;
+                        //Creates area that needs to be watered
+                        List<Vector2> tileNeedWater = MakeVector2TileGrid(tile, sprinklerRadius);
+                        //Waters the area specified
+                        WateringCan waterCan = new WateringCan
                         {
-                            tileNeedWater = MakeVector2TileGrid(tile, 1);
-                            setup = true;
-                        }
-
-                        if (check.name.ToLower().Contains("iridium") && setup == false)
-                        {
-                            tileNeedWater = MakeVector2TileGrid(tile, 2);
-                            setup = true;
-                        }
-
-                        if (setup == false)
-                        {
-                            tileNeedWater.Add(new Vector2(tile.X + 1, tile.Y));
-                            tileNeedWater.Add(new Vector2(tile.X - 1, tile.Y));
-                            tileNeedWater.Add(new Vector2(tile.X, tile.Y + 1));
-                            tileNeedWater.Add(new Vector2(tile.X, tile.Y - 1));
-                            setup = true;
-                        }
-
-                        WateringCan waterCan = new WateringCan();
-                        waterCan.WaterLeft = 100;
+                            WaterLeft = 100
+                        };
                         float stamina = Game1.player.Stamina;
                         foreach (Vector2 waterTile in tileNeedWater)
                         {
@@ -78,25 +49,34 @@ namespace ActivatingSprinklers
                         }
                     }
                 }
+            }
         }
-
+        //Gets a list of all tiles needed to be watered
         static List<Vector2> MakeVector2TileGrid(Vector2 origin, int size)
         {
             List<Vector2> grid = new List<Vector2>();
+            //If it's a normal sprinkler, just water the four adjacent tiles around it
+            if (size == 0)
+            {
+                grid.Add(new Vector2(origin.X + 1, origin.Y));
+                grid.Add(new Vector2(origin.X - 1, origin.Y));
+                grid.Add(new Vector2(origin.X, origin.Y + 1));
+                grid.Add(new Vector2(origin.X, origin.Y - 1));
+                return grid;
+            }
+            //Otherwise, create a square of tiles centered around selected tile to water
             for (int i = 0; i < 2 * size + 1; i++)
             {
                 for (int j = 0; j < 2 * size + 1; j++)
                 {
-                    Vector2 newVec = new Vector2(origin.X - size,
-                                                origin.Y - size);
-
+                    Vector2 newVec = new Vector2(origin.X - size, origin.Y - size);
                     newVec.X += (float)i;
                     newVec.Y += (float)j;
-
-                    grid.Add(newVec);
+                    //Don't water the tile that the sprinkler's on
+                    if (newVec.X == origin.X && newVec.Y == origin.Y) continue;
+                    else grid.Add(newVec);
                 }
             }
-
             return grid;
         }
     }
