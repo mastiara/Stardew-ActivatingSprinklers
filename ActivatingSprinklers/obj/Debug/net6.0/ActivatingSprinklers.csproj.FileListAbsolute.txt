@@ -1,0 +1,9 @@
+D:\Project\Stardew Mod\Stardew-ActivatingSprinklers\ActivatingSprinklers\bin\Debug\net6.0\ActivatingSprinklers.deps.json
+D:\Project\Stardew Mod\Stardew-ActivatingSprinklers\ActivatingSprinklers\bin\Debug\net6.0\ActivatingSprinklers.dll
+D:\Project\Stardew Mod\Stardew-ActivatingSprinklers\ActivatingSprinklers\obj\Debug\net6.0\ActivatingSprinklers.csproj.AssemblyReference.cache
+D:\Project\Stardew Mod\Stardew-ActivatingSprinklers\ActivatingSprinklers\obj\Debug\net6.0\ActivatingSprinklers.GeneratedMSBuildEditorConfig.editorconfig
+D:\Project\Stardew Mod\Stardew-ActivatingSprinklers\ActivatingSprinklers\obj\Debug\net6.0\ActivatingSprinklers.AssemblyInfoInputs.cache
+D:\Project\Stardew Mod\Stardew-ActivatingSprinklers\ActivatingSprinklers\obj\Debug\net6.0\ActivatingSprinklers.AssemblyInfo.cs
+D:\Project\Stardew Mod\Stardew-ActivatingSprinklers\ActivatingSprinklers\obj\Debug\net6.0\ActivatingSprinklers.csproj.CoreCompileInputs.cache
+D:\Project\Stardew Mod\Stardew-ActivatingSprinklers\ActivatingSprinklers\obj\Debug\net6.0\ActivatingSprinklers.sourcelink.json
+D:\Project\Stardew Mod\Stardew-ActivatingSprinklers\ActivatingSprinklers\obj\Debug\net6.0\ActivatingSprinklers.dll

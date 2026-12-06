@@ -1,4 +1,4 @@
-﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
 using StardewValley;
@@ -9,8 +9,11 @@ namespace ActivatingSprinklers
 {
     public class ActivatingSprinklers : Mod
     {
+        private ModConfig Config = null!;
+
         public override void Entry(IModHelper helper)
         {
+            this.Config = helper.ReadConfig<ModConfig>();
             helper.Events.GameLoop.UpdateTicked += OnUpdateTicked;
         }
         private void OnUpdateTicked(object sender, EventArgs e)
@@ -25,14 +28,21 @@ namespace ActivatingSprinklers
                 Vector2 tile = Game1.currentCursorTile;
                 if (Game1.currentLocation.objects.TryGetValue(tile, out StardewValley.Object check))
                 {
-                    if (check.name.ToLower().Contains("sprinkler"))
+                    string sprinklerName = check.name.ToLower();
+                    if (sprinklerName.Contains("sprinkler"))
                     {
-                        //Defines radius & checks for pressure nozzle
-                        int sprinklerRadius = 0;
-                        if (check.heldObject.Value != null && Utility.IsNormalObjectAtParentSheetIndex(check.heldObject, 915)) sprinklerRadius++;
-                        //Determines sprinkler type, adjusts radius accordingly
-                        if (check.name.ToLower().Contains("iridium")) sprinklerRadius += 2;
-                        else if (check.name.ToLower().Contains("quality")) sprinklerRadius++;
+                        //Determines sprinkler type, adjusts radius from config
+                        int sprinklerRadius;
+                        if (sprinklerName.Contains("radioactive")) sprinklerRadius = this.Config.RadioactiveSprinklerRadius;
+                        else if (sprinklerName.Contains("prismatic")) sprinklerRadius = this.Config.PrismaticSprinklerRadius;
+                        else if (sprinklerName.Contains("cobalt")) sprinklerRadius = this.Config.CobaltSprinklerRadius;
+                        else if (sprinklerName.Contains("iridium")) sprinklerRadius = this.Config.IridiumSprinklerRadius;
+                        else if (sprinklerName.Contains("quality")) sprinklerRadius = this.Config.QualitySprinklerRadius;
+                        else sprinklerRadius = this.Config.SprinklerRadius;
+
+                        //Checks for pressure nozzle
+                        if (check.heldObject.Value?.QualifiedItemId == "(O)915") sprinklerRadius += this.Config.PressureNozzleBonus;
+                        sprinklerRadius = Math.Max(0, sprinklerRadius);
                         //Creates area that needs to be watered
                         List<Vector2> tileNeedWater = MakeVector2TileGrid(tile, sprinklerRadius);
                         //Waters the area specified

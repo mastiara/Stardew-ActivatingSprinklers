@@ -1,9 +1,10 @@
-﻿{
+{
 	"Name": "ActivatingSprinklers",
-	"Author": "PhthaloBlue",
-	"Version": "1.0.1",
+	"Author": "PhthaloBlue edited by Mastiara",
+	"Version": "1.0.2-Mastiara",
 	"Description": "Activate sprinklers by right clicking them.",
 	"UniqueID": "BlueMod.ActivatingSprinklers",
 	"EntryDll": "ActivatingSprinklers.dll",
+	"MinimumApiVersion": "4.5.1",
 	"UpdateKeys": []
 }
